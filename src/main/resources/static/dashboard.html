@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — QuickCommerce</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo"><span class="icon">⚡</span> QuickCommerce</a>
+        <div id="nav-user-info"></div>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2 id="dash-title">📊 Dashboard</h2>
+            <p id="dash-subtitle">Manage your operations</p>
+        </div>
+        <div id="page-alert" class="alert"></div>
+
+        <!-- Shopkeeper: Create Shop Form (shown if no shop exists) -->
+        <div id="create-shop-section" style="display:none;">
+            <div class="form-container" style="margin:0 auto 2rem;">
+                <h2>Create Your Shop</h2>
+                <p class="form-subtitle">Set up your shop to start selling</p>
+                <form id="create-shop-form">
+                    <div class="form-group">
+                        <label for="shop-name">Shop Name</label>
+                        <input type="text" id="shop-name" placeholder="e.g., Fresh Grocery Store" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shop-address">Shop Address</label>
+                        <input type="text" id="shop-address" placeholder="e.g., 123 Main Street" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shop-desc">Description (optional)</label>
+                        <textarea id="shop-desc" rows="3" placeholder="What does your shop sell?"
+                            style="width:100%;padding:0.75rem 1rem;background:var(--bg-input);
+                            border:1px solid var(--border);border-radius:var(--radius-md);
+                            color:var(--text-primary);font-family:Inter,sans-serif;
+                            font-size:0.95rem;outline:none;resize:vertical;"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Shop</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Shopkeeper: Shop Dashboard -->
+        <div id="shopkeeper-dashboard" style="display:none;">
+            <div class="stats-grid" id="shop-stats"></div>
+
+            <!-- Add Product Form -->
+            <div class="card" style="margin-bottom:2rem; padding:2rem;">
+                <h3 style="margin-bottom:1rem;">➕ Add New Product</h3>
+                <form id="add-product-form" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="prod-name" placeholder="e.g., Milk" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="prod-price" step="0.01" min="0" placeholder="50.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="prod-qty" min="0" placeholder="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="prod-desc" placeholder="Optional description">
+                    </div>
+                    <div style="grid-column:1/-1;">
+                        <button type="submit" class="btn btn-success">Add Product</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Shop Orders -->
+            <h3 style="margin-bottom:1rem;">📋 Incoming Orders</h3>
+            <div id="shop-orders"></div>
+        </div>
+
+        <!-- Delivery Partner Dashboard -->
+        <div id="delivery-dashboard" style="display:none;">
+            <h3 style="margin-bottom:1rem;">🚚 My Assigned Deliveries</h3>
+            <div id="delivery-orders"></div>
+            <div id="delivery-empty" class="empty-state" style="display:none;">
+                <div class="empty-icon">🚚</div>
+                <h3>No deliveries assigned</h3>
+                <p>Check back later for new deliveries.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!isLoggedIn()) { window.location.href = '/login.html'; return; }
+            const user = getCurrentUser();
+
+            if (user.role === 'SHOPKEEPER') {
+                document.getElementById('dash-title').textContent = '🏬 Shopkeeper Dashboard';
+                document.getElementById('dash-subtitle').textContent = 'Manage your shop, products, and orders';
+                loadShopkeeperDashboard();
+            } else if (user.role === 'DELIVERY_PARTNER') {
+                document.getElementById('dash-title').textContent = '🚚 Delivery Dashboard';
+                document.getElementById('dash-subtitle').textContent = 'View and manage your deliveries';
+                loadDeliveryDashboard();
+            } else {
+                window.location.href = '/shops.html';
+            }
+        });
+
+        // ---- SHOPKEEPER DASHBOARD ----
+        async function loadShopkeeperDashboard() {
+            try {
+                const shop = await apiRequest('/shops/my');
+                document.getElementById('shopkeeper-dashboard').style.display = 'block';
+
+                document.getElementById('shop-stats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-icon">🏪</div>
+                        <div class="stat-value">${shop.shopName}</div>
+                        <div class="stat-label">${shop.shopAddress}</div>
+                    </div>
+                `;
+
+                loadShopOrders();
+                setupAddProductForm();
+
+            } catch (error) {
+                // Shop doesn't exist yet — show create form
+                document.getElementById('create-shop-section').style.display = 'block';
+                setupCreateShopForm();
+            }
+        }
+
+        function setupCreateShopForm() {
+            document.getElementById('create-shop-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await apiRequest('/shops', 'POST', {
+                        shopName: document.getElementById('shop-name').value,
+                        shopAddress: document.getElementById('shop-address').value,
+                        description: document.getElementById('shop-desc').value || null
+                    });
+                    showAlert('page-alert', '🎉 Shop created successfully!', 'success');
+                    document.getElementById('create-shop-section').style.display = 'none';
+                    loadShopkeeperDashboard();
+                } catch (error) {
+                    showAlert('page-alert', error.message, 'error');
+                }
+            });
+        }
+
+        function setupAddProductForm() {
+            document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await apiRequest('/products', 'POST', {
+                        name: document.getElementById('prod-name').value,
+                        price: parseFloat(document.getElementById('prod-price').value),
+                        quantity: parseInt(document.getElementById('prod-qty').value),
+                        description: document.getElementById('prod-desc').value || null
+                    });
+                    showAlert('page-alert', 'Product added!', 'success');
+                    e.target.reset();
+                } catch (error) {
+                    showAlert('page-alert', error.message, 'error');
+                }
+            });
+        }
+
+        async function loadShopOrders() {
+            try {
+                const orders = await apiRequest('/orders/shop');
+                const container = document.getElementById('shop-orders');
+
+                if (orders.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><h3>No orders yet</h3></div>';
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => `
+                    <div class="card" style="margin-bottom:1rem;">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Order #${order.id} — ${order.customerName}</div>
+                                <div class="card-subtitle">${new Date(order.orderDate).toLocaleDateString()} • 📍 ${order.deliveryAddress}</div>
+                            </div>
+                            ${getStatusBadge(order.status)}
+                        </div>
+                        <div class="card-body">
+                            ${order.items.map(i => `<div style="font-size:0.9rem;">${i.productName} × ${i.quantity} = ₹${(i.price*i.quantity).toFixed(2)}</div>`).join('')}
+                        </div>
+                        <div class="card-footer">
+                            <span class="price">${order.totalPrice}</span>
+                            <div style="display:flex;gap:0.5rem;">
+                                ${order.status === 'PLACED' ? `
+                                    <button onclick="acceptOrder(${order.id})" class="btn btn-success btn-sm">✓ Accept</button>
+                                    <button onclick="rejectOrder(${order.id})" class="btn btn-danger btn-sm">✕ Reject</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showAlert('page-alert', error.message, 'error');
+            }
+        }
+
+        async function acceptOrder(id) {
+            try {
+                await apiRequest(`/orders/${id}/accept`, 'PUT');
+                showAlert('page-alert', 'Order accepted!', 'success');
+                loadShopOrders();
+            } catch (e) { showAlert('page-alert', e.message, 'error'); }
+        }
+
+        async function rejectOrder(id) {
+            if (!confirm('Are you sure you want to reject this order?')) return;
+            try {
+                await apiRequest(`/orders/${id}/reject`, 'PUT');
+                showAlert('page-alert', 'Order rejected.', 'info');
+                loadShopOrders();
+            } catch (e) { showAlert('page-alert', e.message, 'error'); }
+        }
+
+        // ---- DELIVERY PARTNER DASHBOARD ----
+        async function loadDeliveryDashboard() {
+            document.getElementById('delivery-dashboard').style.display = 'block';
+            try {
+                const orders = await apiRequest('/delivery/assigned');
+                const container = document.getElementById('delivery-orders');
+
+                if (orders.length === 0) {
+                    document.getElementById('delivery-empty').style.display = 'block';
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => `
+                    <div class="card" style="margin-bottom:1rem;">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Order #${order.id}</div>
+                                <div class="card-subtitle">${order.shopName} → ${order.customerName}</div>
+                            </div>
+                            ${getStatusBadge(order.status)}
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:0.9rem;">📍 Deliver to: ${order.deliveryAddress}</p>
+                            <p style="font-size:0.9rem;color:var(--text-secondary);">Total: ₹${order.totalPrice}</p>
+                        </div>
+                        <div class="card-footer">
+                            ${order.status === 'ACCEPTED' ? `<button onclick="pickupOrder(${order.id})" class="btn btn-primary btn-sm">📦 Mark Picked Up</button>` : ''}
+                            ${order.status === 'PICKED_UP' ? `<button onclick="deliverOrder(${order.id})" class="btn btn-success btn-sm">✓ Mark Delivered</button>` : ''}
+                            ${order.status === 'DELIVERED' ? '<span style="color:var(--accent);">✓ Completed</span>' : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showAlert('page-alert', error.message, 'error');
+            }
+        }
+
+        async function pickupOrder(id) {
+            try {
+                await apiRequest(`/delivery/${id}/pickup`, 'PUT');
+                showAlert('page-alert', 'Marked as picked up!', 'success');
+                loadDeliveryDashboard();
+            } catch (e) { showAlert('page-alert', e.message, 'error'); }
+        }
+
+        async function deliverOrder(id) {
+            try {
+                await apiRequest(`/delivery/${id}/deliver`, 'PUT');
+                showAlert('page-alert', 'Delivered successfully!', 'success');
+                loadDeliveryDashboard();
+            } catch (e) { showAlert('page-alert', e.message, 'error'); }
+        }
+    </script>
+</body>
+</html>

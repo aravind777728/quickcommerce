@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QuickCommerce — Hyperlocal delivery platform connecting you with local shopkeepers for instant grocery and essentials delivery.">
+    <title>QuickCommerce — Hyperlocal Delivery</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+         NAVIGATION BAR
+         Present on every page. The navbar links are populated
+         dynamically by app.js based on whether the user is logged in
+         and what role they have.
+         ============================================================ -->
+    <nav class="navbar">
+        <a href="/" class="logo">
+            <span class="icon">⚡</span> QuickCommerce
+        </a>
+        <div id="nav-user-info"></div>
+        <div class="nav-links" id="nav-links">
+            <!-- Populated by app.js -->
+        </div>
+    </nav>
+
+    <!-- ============================================================
+         HERO SECTION
+         The landing page hero with call-to-action buttons.
+         ============================================================ -->
+    <section class="hero">
+        <h1>
+            Your Local Shops,<br>
+            <span class="gradient-text">Delivered in Minutes</span>
+        </h1>
+        <p>
+            Connect with trusted local shopkeepers in your neighborhood.
+            Browse products, place orders, and get everything delivered
+            right to your doorstep — fast.
+        </p>
+        <div class="hero-actions">
+            <a href="/shops.html" class="btn btn-primary">🏪 Browse Shops</a>
+            <a href="/register.html" class="btn btn-secondary">Create Account</a>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         FEATURES SECTION
+         ============================================================ -->
+    <div class="container">
+        <div class="card-grid">
+            <div class="card" style="text-align:center; padding:2rem;">
+                <div style="font-size:2.5rem; margin-bottom:1rem;">🏪</div>
+                <h3 class="card-title">Local Shops</h3>
+                <p class="card-subtitle" style="margin-top:0.5rem;">
+                    Discover shops in your neighborhood. Support local businesses
+                    while getting everything you need.
+                </p>
+            </div>
+            <div class="card" style="text-align:center; padding:2rem;">
+                <div style="font-size:2.5rem; margin-bottom:1rem;">⚡</div>
+                <h3 class="card-title">Quick Delivery</h3>
+                <p class="card-subtitle" style="margin-top:0.5rem;">
+                    Get your orders delivered fast by our dedicated delivery partners.
+                    Track your order status in real-time.
+                </p>
+            </div>
+            <div class="card" style="text-align:center; padding:2rem;">
+                <div style="font-size:2.5rem; margin-bottom:1rem;">🔒</div>
+                <h3 class="card-title">Secure & Reliable</h3>
+                <p class="card-subtitle" style="margin-top:0.5rem;">
+                    Your data is protected with JWT authentication and encrypted passwords.
+                    Shop with confidence.
+                </p>
+            </div>
+        </div>
+
+        <!-- Role cards -->
+        <div style="margin-top:3rem; text-align:center;">
+            <h2 style="margin-bottom:0.5rem;">Join as</h2>
+            <p style="color:var(--text-secondary); margin-bottom:2rem;">Choose your role and get started</p>
+            <div class="card-grid">
+                <div class="card">
+                    <div style="font-size:2rem; margin-bottom:0.5rem;">🛒</div>
+                    <h3 class="card-title">Customer</h3>
+                    <p class="card-subtitle" style="margin:0.5rem 0 1rem;">Browse shops, order products, track deliveries.</p>
+                    <a href="/register.html" class="btn btn-outline btn-sm">Sign Up Free</a>
+                </div>
+                <div class="card">
+                    <div style="font-size:2rem; margin-bottom:0.5rem;">🏬</div>
+                    <h3 class="card-title">Shopkeeper</h3>
+                    <p class="card-subtitle" style="margin:0.5rem 0 1rem;">List your shop, manage products, accept orders.</p>
+                    <a href="/register.html" class="btn btn-outline btn-sm">Register Shop</a>
+                </div>
+                <div class="card">
+                    <div style="font-size:2rem; margin-bottom:0.5rem;">🚚</div>
+                    <h3 class="card-title">Delivery Partner</h3>
+                    <p class="card-subtitle" style="margin:0.5rem 0 1rem;">Pick up and deliver orders, earn on your schedule.</p>
+                    <a href="/register.html" class="btn btn-outline btn-sm">Start Delivering</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="text-align:center; padding:3rem 1rem; color:var(--text-muted); font-size:0.85rem; border-top:1px solid var(--border); margin-top:4rem;">
+        <p>QuickCommerce © 2024 — Built with Spring Boot & ❤️</p>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

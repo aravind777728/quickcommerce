@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Register on QuickCommerce — Create an account as a Customer, Shopkeeper, or Delivery Partner.">
+    <title>Register — QuickCommerce</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo"><span class="icon">⚡</span> QuickCommerce</a>
+        <div id="nav-user-info"></div>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <div class="form-container">
+        <h2>Create Account</h2>
+        <p class="form-subtitle">Join QuickCommerce and get started</p>
+
+        <div id="auth-alert" class="alert"></div>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="John Doe" required minlength="2">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Min. 6 characters" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone (optional)</label>
+                <input type="tel" id="phone" placeholder="+91 98765 43210">
+            </div>
+
+            <!-- ============================================================
+                 ROLE SELECTOR
+                 ============================================================
+                 The role determines what the user can do on the platform.
+                 ADMIN is not an option — admin accounts are created manually.
+                 ============================================================ -->
+            <div class="form-group">
+                <label for="role">I want to join as</label>
+                <select id="role" required>
+                    <option value="CUSTOMER">🛒 Customer — Browse & Order</option>
+                    <option value="SHOPKEEPER">🏬 Shopkeeper — Sell Products</option>
+                    <option value="DELIVERY_PARTNER">🚚 Delivery Partner — Deliver Orders</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </div>
+        </form>
+
+        <div class="form-footer">
+            Already have an account? <a href="/login.html">Sign in</a>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login to QuickCommerce — Access your account to browse shops, manage orders, or run your store.">
+    <title>Login — QuickCommerce</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo"><span class="icon">⚡</span> QuickCommerce</a>
+        <div id="nav-user-info"></div>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <!-- ============================================================
+         LOGIN FORM
+         ============================================================
+         HOW THIS WORKS:
+         1. User enters email + password
+         2. auth.js intercepts form submission (e.preventDefault)
+         3. Calls apiRequest('/auth/login', 'POST', { email, password })
+         4. fetch() sends HTTP POST to http://localhost:8080/api/auth/login
+         5. Backend validates credentials with BCrypt
+         6. If valid → returns JWT token + user info
+         7. auth.js saves token to localStorage via saveAuth()
+         8. Redirects to appropriate dashboard based on role
+         ============================================================ -->
+    <div class="form-container">
+        <h2>Welcome Back</h2>
+        <p class="form-subtitle">Sign in to your QuickCommerce account</p>
+
+        <div id="auth-alert" class="alert"></div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </div>
+        </form>
+
+        <div class="form-footer">
+            Don't have an account? <a href="/register.html">Create one</a>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

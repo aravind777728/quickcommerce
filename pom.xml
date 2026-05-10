@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ============================================================
+    pom.xml — Maven Project Configuration
+    ============================================================
+    
+    WHAT IS pom.xml?
+    This is the "Project Object Model" file — the heart of any Maven project.
+    Maven uses this file to:
+      1. Know your project's name, version, and packaging type
+      2. Download all required libraries (dependencies) from the internet
+      3. Compile, test, and package your application
+    
+    Think of it as a shopping list for your project's libraries.
+    
+    WHY MAVEN?
+    Maven automates dependency management. Instead of manually downloading
+    JAR files, you just list what you need here, and Maven handles the rest.
+    ============================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+    <modelVersion>4.0.0</modelVersion>
+    
+    <!--
+        PARENT: spring-boot-starter-parent
+        This is a special parent POM provided by Spring Boot.
+        It pre-configures many things for us:
+          - Java version defaults
+          - Dependency version management (so we don't need to specify versions for Spring libraries)
+          - Plugin configurations for building Spring Boot apps
+        
+        Version 3.2.5 is a stable Spring Boot 3 release that works with Java 17+.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.5</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+    
+    <!--
+        PROJECT COORDINATES
+        These uniquely identify your project in the Maven ecosystem:
+          - groupId:    Your organization's domain in reverse (like a Java package)
+          - artifactId: The name of this specific project
+          - version:    The current version of your project
+          - name:       A human-readable name
+    -->
+    <groupId>com.quickcommerce</groupId>
+    <artifactId>quickcommerce</artifactId>
+    <version>1.0.0</version>
+    <name>Quick Commerce Hyperlocal Delivery</name>
+    <description>A hyperlocal delivery platform for local shopkeepers — inspired by Zepto, Blinkit, Swiggy Instamart</description>
+    
+    <!--
+        PROPERTIES
+        Variables that can be reused throughout this file.
+        java.version=17 tells Spring Boot to compile with Java 17.
+    -->
+    <properties>
+        <java.version>17</java.version>
+        <jjwt.version>0.12.5</jjwt.version>
+    </properties>
+    
+    <dependencies>
+        
+        <!--
+            ========================================
+            1. spring-boot-starter-web
+            ========================================
+            This is the MOST IMPORTANT starter for building REST APIs.
+            It includes:
+              - Spring MVC (for handling HTTP requests)
+              - Embedded Tomcat server (so you don't need to install Tomcat separately)
+              - Jackson (for converting Java objects to JSON and vice versa)
+            
+            Without this, your app can't serve HTTP requests.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        
+        <!--
+            ========================================
+            2. spring-boot-starter-data-jpa
+            ========================================
+            JPA = Java Persistence API.
+            This starter lets you interact with databases using Java objects
+            instead of writing raw SQL queries.
+            
+            It includes:
+              - Hibernate (the most popular JPA implementation)
+              - Spring Data JPA (provides ready-made repository methods like save(), findById())
+            
+            Example: Instead of "SELECT * FROM users WHERE email = ?",
+            you just write: userRepository.findByEmail(email)
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        
+        <!--
+            ========================================
+            3. spring-boot-starter-security
+            ========================================
+            This adds Spring Security to your project.
+            Spring Security handles:
+              - Authentication (WHO are you? — via login)
+              - Authorization (WHAT can you do? — via roles)
+              - Password hashing (storing passwords safely)
+              - CSRF protection
+              - Session management
+            
+            Once added, ALL endpoints become protected by default.
+            We will configure which endpoints are public vs protected.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        
+        <!--
+            ========================================
+            4. spring-boot-starter-validation
+            ========================================
+            Provides annotations like @NotBlank, @Email, @Size
+            to validate incoming request data automatically.
+            
+            Example: If a user sends an empty email, the server
+            will reject it before your code even runs.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        
+        <!--
+            ========================================
+            5. MySQL Connector
+            ========================================
+            This is the JDBC driver for MySQL.
+            It's the bridge between Java and your MySQL database.
+            Without this, Spring Boot cannot connect to MySQL.
+            
+            'runtime' scope means it's only needed when the app runs,
+            not when compiling.
+        -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        
+        <!--
+            ========================================
+            6. Lombok
+            ========================================
+            Lombok eliminates boilerplate code.
+            Instead of writing getters, setters, constructors manually,
+            you just add annotations:
+              - @Getter: generates all getter methods
+              - @Setter: generates all setter methods
+              - @NoArgsConstructor: generates empty constructor
+              - @AllArgsConstructor: generates constructor with all fields
+              - @Builder: generates the Builder pattern
+              - @Data: combines @Getter + @Setter + @ToString + @EqualsAndHashCode
+            
+            This makes your entity classes MUCH shorter and cleaner.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+        
+        <!--
+            ========================================
+            7. JJWT (JSON Web Token Library)
+            ========================================
+            We need THREE jjwt dependencies:
+              - jjwt-api: The public API interfaces
+              - jjwt-impl: The implementation
+              - jjwt-jackson: For JSON serialization of JWT claims
+            
+            JWT is used for STATELESS authentication:
+              1. User logs in → server creates a JWT token
+              2. User sends this token with every request
+              3. Server validates the token (no session needed!)
+            
+            This is how modern APIs authenticate users.
+        -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        
+        <!--
+            ========================================
+            8. SpringDoc OpenAPI (Swagger UI)
+            ========================================
+            Automatically generates API documentation.
+            Once your app runs, visit: http://localhost:8080/swagger-ui.html
+            to see all your APIs with a test interface.
+            
+            This is extremely useful for:
+              - Testing APIs without Postman
+              - Sharing API docs with frontend developers
+              - Understanding the API contract
+        -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.5.0</version>
+        </dependency>
+        
+        <!--
+            ========================================
+            9. Spring Boot Test Starter
+            ========================================
+            Includes JUnit 5, Mockito, and Spring Test utilities
+            for writing unit and integration tests.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    
+    <build>
+        <plugins>
+            <!--
+                Spring Boot Maven Plugin
+                This plugin allows you to:
+                  - Run the app with: mvn spring-boot:run
+                  - Package it as an executable JAR: mvn package
+                
+                The excludeLombok configuration ensures Lombok
+                is not included in the final JAR (it's only needed at compile time).
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

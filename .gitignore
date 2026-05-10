@@ -1,0 +1,45 @@
+# ============================================================
+# .gitignore — Files Git Should Ignore
+# ============================================================
+# These files are generated during development/build and should
+# NOT be committed to version control. They can be regenerated.
+# ============================================================
+
+# Compiled Java classes
+target/
+
+# IDE files (IntelliJ IDEA)
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# IDE files (Eclipse)
+.classpath
+.project
+.settings/
+
+# IDE files (VS Code)
+.vscode/
+
+# Maven wrapper (optional — some teams commit this)
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Environment files (NEVER commit secrets!)
+.env
+*.env
+
+# Log files
+*.log
+
+# Package files
+*.jar
+*.war
+*.ear
